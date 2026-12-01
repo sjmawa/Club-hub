@@ -87,3 +87,25 @@ class ClubTests(TestCase):
         del_resp2 = self.client.post(reverse('delete-club', kwargs={'club_id': club.id}))
         self.assertRedirects(del_resp2, reverse('club-list'))
         self.assertFalse(Club.objects.filter(id=club.id).exists())
+
+
+class ClubFormWhiteBoxTests(TestCase):
+    """White-box basis path tests for ClubForm.clean_created_at (clubs/forms.py)."""
+
+    def test_clean_created_at_empty_defaults_to_now_path(self):
+        from clubs.forms import ClubForm
+
+        form = ClubForm(data={'name': 'AI Club', 'description': 'AI research'})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertIsNotNone(form.cleaned_data['created_at'])
+
+    def test_clean_created_at_provided_value_path(self):
+        from clubs.forms import ClubForm
+
+        form = ClubForm(data={
+            'name': 'Cyber Club',
+            'description': 'Security club',
+            'created_at': '2026-01-15',
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data['created_at'].strftime('%Y-%m-%d'), '2026-01-15')
