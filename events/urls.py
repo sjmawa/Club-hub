@@ -1,12 +1,15 @@
-from django.contrib import admin
 from django.urls import path
-from events.views import create_event,event_list,event_detail,join_event,leave_event,update_event,delete_event
+from events.views import (
+    CreateEventView, EventListView, EventDetailView,
+    JoinEventView, LeaveEventView, UpdateEventView, DeleteEventView,
+)
+
 urlpatterns = [
-    path('', event_list, name='event-list'),
-    path("create/", create_event, name="create-event"),
-    path('<int:event_id>/edit/', update_event, name='update-event'),
-    path('<int:event_id>/delete/', delete_event, name='delete-event'),
-    path('<int:event_id>/', event_detail, name='event-detail'),
-    path('<int:event_id>/join/', join_event, name='join-event'),
-    path('<int:event_id>/leave/', leave_event, name='leave-event'),
+    path('', EventListView.as_view(), name='event-list'),
+    path('create/', CreateEventView.as_view(), name='create-event'),
+    path('<int:event_id>/edit/', UpdateEventView.as_view(), name='update-event'),
+    path('<int:event_id>/delete/', DeleteEventView.as_view(), name='delete-event'),
+    path('<int:event_id>/', EventDetailView.as_view(), name='event-detail'),
+    path('<int:event_id>/join/', JoinEventView.as_view(), name='join-event'),
+    path('<int:event_id>/leave/', LeaveEventView.as_view(), name='leave-event'),
 ]

@@ -1,24 +1,23 @@
-from django.contrib import admin
 from django.urls import path
 from clubs.views import (
-    club_list, club_detail, delete_club, member_list, assign_role,
-    create_club, join_club, add_role, cancel_request, update_club,
-    pending_requests, approve_member, reject_member, confirm_membership
+    ClubListView, ClubDetailView, DeleteClubView, MemberListView, AssignRoleView,
+    CreateClubView, JoinClubView, AddRoleView, CancelRequestView, UpdateClubView,
+    PendingRequestsView, ApproveMemberView, RejectMemberView, ConfirmMembershipView,
 )
 
 urlpatterns = [
-    path('', club_list, name='club-list'),
-    path('<int:club_id>/', club_detail, name='club-detail'),
-    path('create/', create_club, name='create-club'),
-    path('<int:club_id>/update/', update_club, name='update-club'),
-    path('<int:club_id>/delete/', delete_club, name='delete-club'),
-    path('membership/confirm/<int:membership_id>/<str:token>/', confirm_membership, name='confirm-membership'),
-    path('<int:club_id>/add-role/', add_role, name='add-role'),
-    path('<int:club_id>/join/', join_club, name='join-club'),
-    path('<int:club_id>/members/', member_list, name='club-members'),
-    path('<int:club_id>/pending/', pending_requests, name='pending-requests'),
-    path('approve/<int:membership_id>/', approve_member, name='approve-member'),
-    path('reject/<int:membership_id>/', reject_member, name='reject-member'),
-    path('membership/<int:membership_id>/cancel/', cancel_request, name='cancel-request'),
-    path('<int:club_id>/assign-role/', assign_role, name='assign-role'),
+    path('', ClubListView.as_view(), name='club-list'),
+    path('<int:club_id>/', ClubDetailView.as_view(), name='club-detail'),
+    path('create/', CreateClubView.as_view(), name='create-club'),
+    path('<int:club_id>/update/', UpdateClubView.as_view(), name='update-club'),
+    path('<int:club_id>/delete/', DeleteClubView.as_view(), name='delete-club'),
+    path('membership/confirm/<int:membership_id>/<str:token>/', ConfirmMembershipView.as_view(), name='confirm-membership'),
+    path('<int:club_id>/add-role/', AddRoleView.as_view(), name='add-role'),
+    path('<int:club_id>/join/', JoinClubView.as_view(), name='join-club'),
+    path('<int:club_id>/members/', MemberListView.as_view(), name='club-members'),
+    path('<int:club_id>/pending/', PendingRequestsView.as_view(), name='pending-requests'),
+    path('approve/<int:membership_id>/', ApproveMemberView.as_view(), name='approve-member'),
+    path('reject/<int:membership_id>/', RejectMemberView.as_view(), name='reject-member'),
+    path('membership/<int:membership_id>/cancel/', CancelRequestView.as_view(), name='cancel-request'),
+    path('<int:club_id>/assign-role/', AssignRoleView.as_view(), name='assign-role'),
 ]

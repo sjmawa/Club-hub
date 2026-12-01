@@ -1,8 +1,8 @@
-from django.contrib import admin
 from django.urls import path
-from core.views import home,search,user_list
+from core.views import HomeView, SearchView, UserListView
+
 urlpatterns = [
-    path('', home, name='home'),
-    path('search/', search, name='search'),
-    path('users/',user_list,name='user-list'),
+    path('', HomeView.as_view(), name='home'),
+    path('search/', SearchView.as_view(), name='search'),
+    path('users/', UserListView.as_view(), name='user-list'),
 ]
