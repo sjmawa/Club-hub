@@ -1,182 +1,394 @@
 {% extends 'base.html' %}
 {% load static %}
+
+{% block title %}{{ club.name }} — Club-Hub{% endblock %}
+
 {% block content %}
-<div class="relative flex justify-center items-center mt-5 mb-5">
-    <div class="flex flex-col items-center">
-        {% if club.image %}
-            <img src="{{ club.image.url }}" alt="{{ club.name }}"
-                 class="max-w-[400px] max-h-[400px] object-contain rounded-2xl shadow-md border-4 border-gray-300" />
-        {% else %}
-            <img src="{% static 'images/default_club.png' %}" alt="{{ club.name }}"
-                 class="max-w-[400px] max-h-[400px] object-contain rounded-2xl shadow-md border-4 border-gray-300" />
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+  <!-- Club Header Card -->
+  <section class="bg-[#121417] border border-[#262a30] rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+      {% if club.image %}
+        <img src="{{ club.image.url }}" alt="{{ club.name }}"
+             class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-[#262a30] bg-[#1a1d21] shrink-0" />
+      {% else %}
+        <img src="{% static 'images/default_club.png' %}" alt="{{ club.name }}"
+             class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-[#262a30] bg-[#1a1d21] shrink-0" />
+      {% endif %}
+
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-2xl sm:text-4xl font-bold text-white">{{ club.name }}</h1>
+          {% if is_club_moderator %}
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              {% if user.is_staff %}Staff Admin{% else %}Club Moderator{% endif %}
+            </span>
+          {% endif %}
+        </div>
+        <p class="text-sm text-zinc-400">
+          {{ members.count }} member{{ members.count|pluralize }}
+          {% if club.created_at %} &middot; Founded {{ club.created_at|date:"M Y" }}{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <!-- Primary Student / Auth Action -->
+    <div class="flex flex-wrap items-center gap-3 shrink-0">
+      {% if user.is_authenticated %}
+        {% if is_member %}
+          <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Joined
+          </span>
+        {% elif is_pending %}
+          <form action="{% url 'cancel-request' membership_id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#1a1d21] hover:bg-red-500/15 text-zinc-300 hover:text-red-400 border border-[#262a30] hover:border-red-500/30 transition cursor-pointer">
+              Cancel Request
+            </button>
+          </form>
+        {% elif not user.is_staff %}
+          <form action="{% url 'join-club' club.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition cursor-pointer">
+              Join Club
+            </button>
+          </form>
         {% endif %}
-        <div class="mt-4 text-center">
-            <p class="text-4xl font-bold">{{ club.name }}</p>
+      {% else %}
+        <a href="{% url 'sign-in' %}?next={{ request.path }}"
+           class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition">
+          Login to Join
+        </a>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Scoped Moderator Tabs (only visible to this club's President/Moderator or Staff) -->
+  {% if is_club_moderator %}
+  <div class="border-b border-[#262a30] flex items-center gap-2 overflow-x-auto" role="tablist" aria-label="Club sections">
+    <button type="button" role="tab" aria-selected="true" data-tab="overview"
+            class="club-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-400 text-zinc-100 whitespace-nowrap cursor-pointer transition">
+      Overview
+    </button>
+    <button type="button" role="tab" aria-selected="false" data-tab="requests"
+            class="club-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap inline-flex items-center gap-2 cursor-pointer transition">
+      Join Requests
+      {% if pending_requests %}
+        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-zinc-950">{{ pending_requests|length }}</span>
+      {% else %}
+        <span class="px-2 py-0.5 rounded-full text-xs bg-[#1a1d21] text-zinc-400">0</span>
+      {% endif %}
+    </button>
+    <button type="button" role="tab" aria-selected="false" data-tab="members"
+            class="club-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap cursor-pointer transition">
+      Members &amp; Roles
+    </button>
+    <button type="button" role="tab" aria-selected="false" data-tab="settings"
+            class="club-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap cursor-pointer transition">
+      Manage Club
+    </button>
+  </div>
+  {% endif %}
+
+  <!-- TAB 1: Overview (Always shown for students; default tab for moderators) -->
+  <div id="tab-overview" class="club-panel space-y-10">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <!-- Left: About & Committee -->
+      <div class="lg:col-span-2 space-y-6">
+        <div class="bg-[#121417] border border-[#262a30] rounded-2xl p-6 space-y-3">
+          <h2 class="text-xl font-bold text-zinc-100">About</h2>
+          {% if club.description %}
+            <p id="summaryText" class="text-zinc-300 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+              {{ club.description|slice:":320" }}{% if club.description|length > 320 %}...
+                <button type="button" id="readMore" class="text-emerald-400 hover:underline font-medium ml-1 cursor-pointer">Read more</button>
+              {% endif %}
+            </p>
+            {% if club.description|length > 320 %}
+            <p id="fullText" class="hidden text-zinc-300 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+              {{ club.description }}
+              <button type="button" id="showLess" class="text-emerald-400 hover:underline font-medium ml-1 cursor-pointer">Show less</button>
+            </p>
+            {% endif %}
+          {% else %}
+            <p class="text-zinc-500 italic text-sm">No description available.</p>
+          {% endif %}
         </div>
 
-    </div>
-    <div class="absolute top-1/2 left-0 w-full h-1 bg-gray-300 -z-10"></div>
-</div>
-<div class= "container max-w-5xl mx-auto py-8 px-4 space-y-8">
-<div class="mt-4 mb-5">
-   {% if club.description %}
-    <p id="summaryText" class="text-gray-700 leading-relaxed whitespace-pre-line">
-        {{ club.description|slice:":250" }}{% if club.description|length > 250 %}...
-            <span id="readMore" class="text-blue-600 cursor-pointer">Read More</span>
-        {% endif %}
-    </p>
-    <!-- Full text -->
-    {% if club.description|length > 250 %}
-    <p id="fullText" class="hidden text-gray-700 leading-relaxed whitespace-pre-line">
-        {{ club.description }}
-        <span id="showLess" class="text-blue-600 cursor-pointer"> Show Less</span>
-    </p>
-    {% endif %}
-{% else %}
-    <p class="text-gray-500 italic mt-2">No description available.</p>
-{% endif %}
-</div>
-<div class="flex justify-center max-w-5xl mx-auto text-center gap-4 mt-6">
-{% if club.website %}
-        <a href="{{ club.website }}" target="_blank" class="text-gray-600 hover:text-blue-600 text-xl">
-            <i class="fa-solid fa-globe"></i>
-        </a>
-    {% endif %}
-    {% if club.facebook %}
-        <a href="{{ club.facebook }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-xl">
-            <i class="fa-brands fa-facebook"></i>
-        </a>
-    {% endif %}
-    {% if club.instagram %}
-        <a href="{{ club.instagram }}" target="_blank" class="text-pink-500 hover:text-pink-700 text-xl">
-            <i class="fa-brands fa-instagram"></i>
-        </a>
-    {% endif %}
-</div>
-{% if club.email %}
-<div class="flex justify-center max-w-5xl mx-auto text-center gap-4 mt-6">
-    <p>Contact us at: 
-        <span class="text-blue-600 hover:underline">
-            {{ club.email }}
-        </span>
-    </p>
-</div>
-{% else %}
-{% endif %}
-<!-- Join Club Button -->
-<div class="flex justify-center max-w-5xl mx-auto text-center gap-4 mt-6">
-
-{% if user.is_authenticated %}
-
-    {% comment %} CASE 1: Staff/Admin — show only admin controls, NO join button {% endcomment %}
-    {% if user.is_staff %}
-        
-        <a href="{% url 'update-club' club.id %}"
-           class="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg">
-            Update Club
-        </a>
-
-        <form action="{% url 'delete-club' club.id %}" method="post">
-            {% csrf_token %}
-            <button type="submit"
-                class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg"
-                onclick="return confirm('Are you sure you want to delete this club?');">
-                Delete Club
-            </button>
-        </form>
-
-        <a href="{% url 'pending-requests' club.id %}"
-           class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg">
-            Pending Requests
-        </a>
-        <a href="{% url 'club-members' club.id %}"
-           class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">
-            Members
-        </a>
-    {# ===== CASE 2: Normal user — show join/cancel/joined buttons ===== #}
-    {% else %}
-        {% if is_member %}
-            <button type="button" class="bg-gray-500 text-white font-semibold py-2 px-4 rounded-lg cursor-not-allowed" disabled>
-                Joined
-            </button>
-
-        {% elif is_pending %}
-            <form action="{% url 'cancel-request' membership_id %}" method="post">
-                {% csrf_token %}
-                <button type="submit" class="bg-gray-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">
-                    Cancel Request
-                </button>
-            </form>
-
-        {% else %}
-            <form action="{% url 'join-club' club.id %}" method="post">
-                {% csrf_token %}
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">
-                    Join Club
-                </button>
-            </form>
-        {% endif %}
-    {% endif %}
-
-{% else %}
-    <a href="{% url 'sign-in' %}"
-       class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">
-        Login to Join
-    </a>
-{% endif %}
-
-</div>
-<h3 class="text-3xl font-semibold mb-4 text-center">Recent Activities</h3>
-{% include 'lists/eventCards.html' %}
-<h3 class="text-3xl font-semibold mb-4 text-center">Meet Our Executive Committee</h3>
-
-{% if committee %}
-    <ul class="space-y-4">
-        {% for member in committee %}
-        <li class="flex items-center gap-4 bg-gray-100 p-4 rounded-xl shadow-sm">
-            <!-- Profile Picture -->
-            <img 
-                src="{% if member.user.image %}{{ member.user.image.url }}{% else %}{% static 'images/default_dp.jpeg' %}{% endif %}"
-                class="w-16 h-16 rounded-full object-cover"
-                alt="{{ member.user.username }}"
-            />
-
-            <!-- Name + Role -->
-            <div>
-                <p class="text-lg font-semibold">
-                    {{ member.user.get_full_name|default:member.user.username }}
-                </p>
-                <p class="text-gray-600 text-sm">
-                    {{ member.role.role_name }}
-                </p>
+        <!-- Executive Committee -->
+        <div class="bg-[#121417] border border-[#262a30] rounded-2xl p-6 space-y-4">
+          <h2 class="text-xl font-bold text-zinc-100">Executive Committee</h2>
+          {% if committee %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {% for member in committee %}
+                <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-[#1a1d21]/70 border border-[#262a30]">
+                  <img
+                    src="{% if member.user.image %}{{ member.user.image.url }}{% else %}{% static 'images/default_dp.jpeg' %}{% endif %}"
+                    class="w-11 h-11 rounded-full object-cover border border-[#262a30] shrink-0"
+                    alt="{{ member.user.username }}"
+                  />
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-zinc-100 truncate">
+                      {{ member.user.get_full_name|default:member.user.username }}
+                    </p>
+                    <p class="text-xs font-medium text-emerald-400 truncate">
+                      {{ member.role.role_name }}
+                    </p>
+                  </div>
+                </div>
+              {% endfor %}
             </div>
-        </li>
-        {% endfor %}
-    </ul>
-{% else %}
-    <p class="text-center text-gray-500">No executive committee members yet.</p>
-{% endif %}
+          {% else %}
+            <p class="text-sm text-zinc-500">No executive committee members assigned yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right: Contact & Socials Sidebar -->
+      <aside class="bg-[#121417] border border-[#262a30] rounded-2xl p-6 space-y-5 lg:sticky lg:top-24">
+        <h2 class="text-lg font-bold text-zinc-100">Contact &amp; Links</h2>
+
+        {% if club.email %}
+          <div class="space-y-1">
+            <span class="text-xs uppercase tracking-wider text-zinc-500 font-semibold">Email</span>
+            <p class="text-sm">
+              <a href="mailto:{{ club.email }}" class="text-emerald-400 hover:underline break-all">{{ club.email }}</a>
+            </p>
+          </div>
+        {% endif %}
+
+        {% if club.website or club.facebook or club.instagram %}
+          <div class="space-y-2">
+            <span class="text-xs uppercase tracking-wider text-zinc-500 font-semibold block">Socials</span>
+            <div class="flex flex-wrap gap-2">
+              {% if club.website %}
+                <a href="{{ club.website }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1a1d21] border border-[#262a30] text-xs font-medium text-zinc-300 hover:text-emerald-400 hover:border-emerald-500/40 transition">
+                  <i class="fa-solid fa-globe"></i> Website
+                </a>
+              {% endif %}
+              {% if club.facebook %}
+                <a href="{{ club.facebook }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1a1d21] border border-[#262a30] text-xs font-medium text-zinc-300 hover:text-emerald-400 hover:border-emerald-500/40 transition">
+                  <i class="fa-brands fa-facebook"></i> Facebook
+                </a>
+              {% endif %}
+              {% if club.instagram %}
+                <a href="{{ club.instagram }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1a1d21] border border-[#262a30] text-xs font-medium text-zinc-300 hover:text-emerald-400 hover:border-emerald-500/40 transition">
+                  <i class="fa-brands fa-instagram"></i> Instagram
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if not club.email and not club.website and not club.facebook and not club.instagram %}
+          <p class="text-sm text-zinc-500">No contact links added yet.</p>
+        {% endif %}
+      </aside>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="space-y-4">
+      <h2 class="text-2xl font-bold text-zinc-100">Recent Activities</h2>
+      {% include 'lists/eventCards.html' %}
+    </div>
+  </div>
+
+  {% if is_club_moderator %}
+  <!-- TAB 2: Scoped Join Requests -->
+  <div id="tab-requests" class="club-panel hidden">
+    <div class="bg-[#121417] border border-[#262a30] rounded-2xl p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-zinc-100">Pending Join Requests</h2>
+          <p class="text-sm text-zinc-400">Approve or decline students requesting to join {{ club.name }}.</p>
+        </div>
+        <a href="{% url 'pending-requests' club.id %}" class="text-xs font-semibold text-emerald-400 hover:underline">
+          Open full page &rarr;
+        </a>
+      </div>
+
+      {% if pending_requests %}
+        <div class="divide-y divide-[#262a30]">
+          {% for req in pending_requests %}
+            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-emerald-500/15 text-emerald-400 font-bold text-sm flex items-center justify-center uppercase">
+                  {{ req.user.username|slice:":1" }}
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-zinc-100">{{ req.user.get_full_name|default:req.user.username }}</p>
+                  <p class="text-xs text-zinc-400">@{{ req.user.username }}{% if req.user.email %} &middot; {{ req.user.email }}{% endif %}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <form action="{% url 'approve-member' req.id %}" method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="club-detail" />
+                  <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition cursor-pointer">
+                    Approve
+                  </button>
+                </form>
+                <form action="{% url 'reject-member' req.id %}" method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="club-detail" />
+                  <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1a1d21] hover:bg-red-500/15 text-zinc-300 hover:text-red-400 border border-[#262a30] hover:border-red-500/30 transition cursor-pointer">
+                    Decline
+                  </button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-sm text-zinc-500 py-6 text-center">All caught up — no pending join requests.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- TAB 3: Scoped Members & Role Assignment -->
+  <div id="tab-members" class="club-panel hidden space-y-6">
+    <div class="bg-[#121417] border border-[#262a30] rounded-2xl p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-zinc-100">Members &amp; Roles</h2>
+          <p class="text-sm text-zinc-400">Manage confirmed members and assign club roles.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="{% url 'add-role' club.id %}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#1a1d21] hover:border-emerald-500/40 text-zinc-200 border border-[#262a30] transition">
+            + Add Role
+          </a>
+          <a href="{% url 'assign-role' club.id %}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition">
+            Assign Role
+          </a>
+        </div>
+      </div>
+
+      {% if members %}
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-[#262a30] text-xs uppercase tracking-wider text-zinc-500">
+                <th class="py-2.5 pr-4">Member</th>
+                <th class="py-2.5 pr-4">Current Role</th>
+                <th class="py-2.5 text-right">Quick Assign</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#262a30]">
+              {% for m in members %}
+                <tr>
+                  <td class="py-3 pr-4 font-medium text-zinc-100">
+                    {{ m.user.get_full_name|default:m.user.username }}
+                    <span class="text-xs text-zinc-500 ml-1">@{{ m.user.username }}</span>
+                  </td>
+                  <td class="py-3 pr-4">
+                    {% if m.role %}
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                        {{ m.role.role_name }}
+                      </span>
+                    {% else %}
+                      <span class="text-xs text-zinc-500 italic">No role</span>
+                    {% endif %}
+                  </td>
+                  <td class="py-3 text-right">
+                    <form action="{% url 'assign-role' club.id %}" method="post" class="inline-flex items-center gap-2">
+                      {% csrf_token %}
+                      <input type="hidden" name="member" value="{{ m.id }}" />
+                      <select name="role" aria-label="Role for {{ m.user.username }}"
+                              class="bg-[#1a1d21] border border-[#262a30] rounded-lg px-2.5 py-1 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500">
+                        {% for r in roles %}
+                          <option value="{{ r.id }}" {% if m.role_id == r.id %}selected{% endif %}>{{ r.role_name }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#1a1d21] hover:bg-emerald-500 hover:text-zinc-950 text-zinc-200 border border-[#262a30] transition cursor-pointer">
+                        Save
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-sm text-zinc-500 py-6 text-center">No confirmed members yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- TAB 4: Manage Club Settings -->
+  <div id="tab-settings" class="club-panel hidden space-y-6">
+    <div class="bg-[#121417] border border-[#262a30] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold text-zinc-100">Edit Club Profile</h2>
+        <p class="text-sm text-zinc-400">Update {{ club.name }}'s description, logo, contact email, and social links.</p>
+      </div>
+      <a href="{% url 'update-club' club.id %}" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition shrink-0">
+        Edit Club Details
+      </a>
+    </div>
+
+    {% if user.is_staff or user.is_superuser %}
+    <div class="bg-[#121417] border border-red-500/30 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold text-red-400">Delete Club</h2>
+        <p class="text-sm text-zinc-400">Permanently remove this club, its memberships, and its events.</p>
+      </div>
+      <form action="{% url 'delete-club' club.id %}" method="post" class="shrink-0">
+        {% csrf_token %}
+        <button type="submit"
+                onclick="return confirm('Are you sure you want to delete {{ club.name }}?');"
+                class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 transition cursor-pointer">
+          Delete Club
+        </button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
 
 </div>
 
 <script>
-    const readMore = document.getElementById('readMore');
-    const showLess = document.getElementById('showLess');
-    const summaryText = document.getElementById('summaryText');
-    const fullText = document.getElementById('fullText');
+  // Read more toggle
+  const readMore = document.getElementById('readMore');
+  const showLess = document.getElementById('showLess');
+  const summaryText = document.getElementById('summaryText');
+  const fullText = document.getElementById('fullText');
+  if (readMore && summaryText && fullText) {
+    readMore.addEventListener('click', () => {
+      summaryText.classList.add('hidden');
+      fullText.classList.remove('hidden');
+    });
+  }
+  if (showLess && summaryText && fullText) {
+    showLess.addEventListener('click', () => {
+      fullText.classList.add('hidden');
+      summaryText.classList.remove('hidden');
+    });
+  }
 
-    if (readMore) {
-        readMore.addEventListener('click', () => {
-            summaryText.classList.add('hidden');
-            fullText.classList.remove('hidden');
-        });
-    }
-
-    if (showLess) {
-        showLess.addEventListener('click', () => {
-            fullText.classList.add('hidden');
-            summaryText.classList.remove('hidden');
-        });
-    }
+  // Scoped Moderator Tabs
+  const tabs = document.querySelectorAll('.club-tab');
+  const panels = document.querySelectorAll('.club-panel');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', active);
+        t.classList.toggle('border-emerald-400', active);
+        t.classList.toggle('text-zinc-100', active);
+        t.classList.toggle('border-transparent', !active);
+        t.classList.toggle('text-zinc-400', !active);
+      });
+      panels.forEach((p) => {
+        p.classList.toggle('hidden', p.id !== `tab-${target}`);
+      });
+    });
+  });
 </script>
 {% endblock %}

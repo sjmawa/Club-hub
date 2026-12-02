@@ -1,0 +1,38 @@
+{% if form.non_field_errors %}
+  <div class="mb-5 bg-red-500/10 border border-red-500/30 text-red-300 px-4 py-3 rounded-xl text-sm">
+    {% for error in form.non_field_errors %}
+      <p>{{ error }}</p>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="ch-form space-y-4">
+  {% for field in form %}
+    <div>
+      {% if field.field.widget.input_type == "checkbox" %}
+        <label class="inline-flex items-center gap-2.5 text-sm font-medium text-zinc-200 cursor-pointer" for="{{ field.id_for_label }}">
+          {{ field }}
+          <span>{{ field.label }}</span>
+        </label>
+      {% else %}
+        <label class="block text-sm font-medium text-zinc-300 mb-1.5" for="{{ field.id_for_label }}">
+          {{ field.label }}
+          {% if field.field.required %}<span class="text-emerald-400">*</span>{% endif %}
+        </label>
+        {{ field }}
+      {% endif %}
+
+      {% if field.help_text %}
+        <p class="text-xs text-zinc-500 mt-1">{{ field.help_text|safe }}</p>
+      {% endif %}
+
+      {% if field.errors %}
+        <ul class="text-red-400 text-xs mt-1.5 space-y-0.5">
+          {% for error in field.errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

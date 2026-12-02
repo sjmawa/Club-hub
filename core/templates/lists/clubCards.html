@@ -1,48 +1,29 @@
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 p-4 gap-6">
-    {% for club in clubs %}
-    <div class="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-lg transition">
-        
-        {% comment %} Club Image {% endcomment %}
-        {% if club.image %}
-        <a href="{% url 'club-detail' club.id %}">
-            <img src="{{ club.image.url }}" alt="{{ club.name }}" class="w-full h-40 object-cover">
-        </a>
-        {% else %}
-        <a href="{% url 'club-detail' club.id %}">
-            <div class="w-full h-40 bg-gray-200 flex items-center justify-center text-gray-500">
-                No Image
-            </div>
-        </a>
-        {% endif %}
-
-        {% comment %} Card Content {% endcomment %}
-        <div class="p-4 space-y-3">
-            <!-- Title -->
-            <h3 class="text-lg font-semibold text-gray-800">
-                <a href="{% url 'club-detail' club.id %}">{{ club.name }}</a>
-            </h3>
-
-            <!-- Description -->
-            <p class="text-gray-600 text-sm">
-                {{ club.description|truncatewords:15 }}
-            </p>
-
-            <!-- Created At -->
-            <p class="text-sm text-gray-500">📅 Created on {{ club.created_at|date:"M d, Y" }}</p>
-
-            {% comment %} Organizer/Admin options {% endcomment %}
-            {% comment %} {% if perms.clubs.change_club %}
-            <div class="flex gap-2 pt-2">
-                <a href="{% url 'update-club' club.id %}" class="px-3 py-1 bg-green-300 rounded-xl text-sm">Update</a>
-                <form action="{% url 'delete-club' club.id %}" method="POST">
-                    {% csrf_token %}
-                    <button type="submit" class="px-3 py-1 bg-red-400 rounded-xl text-sm">Delete</button>
-                </form>
-            </div>
-            {% endif %} {% endcomment %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  {% for club in clubs %}
+    <a href="{% url 'club-detail' club.id %}"
+       class="bg-[#121417] border border-[#262a30] rounded-2xl overflow-hidden hover:border-emerald-500/40 hover:-translate-y-0.5 transition flex flex-col">
+      {% if club.image %}
+        <img src="{{ club.image.url }}" alt="{{ club.name }}" class="w-full h-44 object-cover" />
+      {% else %}
+        <div class="w-full h-44 bg-[#1a1d21] flex items-center justify-center text-zinc-500 text-sm">
+          No Image
         </div>
-    </div>
-    {% empty %}
-    <p class="text-gray-500 text-center col-span-full">No clubs available.</p>
-    {% endfor %}
+      {% endif %}
+
+      <div class="p-5 space-y-2.5 flex-1 flex flex-col justify-between">
+        <div class="space-y-1.5">
+          <h3 class="text-lg font-semibold text-zinc-100">{{ club.name }}</h3>
+          <p class="text-zinc-400 text-sm line-clamp-2">
+            {{ club.description|default:"Explore activities and join this club."|truncatewords:18 }}
+          </p>
+        </div>
+        <div class="pt-3 border-t border-[#262a30] flex items-center justify-between text-xs text-zinc-500">
+          <span>Founded {{ club.created_at|date:"M Y" }}</span>
+          <span class="text-emerald-400 font-semibold">View &rarr;</span>
+        </div>
+      </div>
+    </a>
+  {% empty %}
+    <p class="text-zinc-500 text-center col-span-full py-10">No clubs available.</p>
+  {% endfor %}
 </div>

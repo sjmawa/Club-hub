@@ -109,3 +109,38 @@ class ClubFormWhiteBoxTests(TestCase):
         })
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data['created_at'].strftime('%Y-%m-%d'), '2026-01-15')
+
+
+class ClubModeratorRBACTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.president = User.objects.create_user(username='pres', password='Password123!')
+        self.student = User.objects.create_user(username='stud', password='Password123!')
+        self.club = Club.objects.create(name='AI Society', description='AI club')
+        self.other_club = Club.objects.create(name='Photo Club', description='Photo club')
+        pres_role = ClubRole.objects.create(club=self.club, role_name='President')
+        ClubMembership.objects.create(club=self.club, user=self.president, role=pres_role, confirmed=True)
+
+    def test_president_has_moderator_context_only_on_own_club(self):
+        self.client.login(username='pres', password='Password123!')
+        own_resp = self.client.get(reverse('club-detail', kwargs={'club_id': self.club.id}))
+        self.assertEqual(own_resp.status_code, 200)
+        self.assertTrue(own_resp.context['is_club_moderator'])
+        self.assertContains(own_resp, 'Club Moderator')
+        self.assertContains(own_resp, 'Join Requests')
+
+        other_resp = self.client.get(reverse('club-detail', kwargs={'club_id': self.other_club.id}))
+        self.assertEqual(other_resp.status_code, 200)
+        self.assertFalse(other_resp.context['is_club_moderator'])
+        self.assertNotContains(other_resp, 'Join Requests')
+
+    def test_president_can_approve_inline_and_return_to_club_detail(self):
+        pending = ClubMembership.objects.create(club=self.club, user=self.student, confirmed=False)
+        self.client.login(username='pres', password='Password123!')
+        resp = self.client.post(
+            reverse('approve-member', kwargs={'membership_id': pending.id}),
+            {'next': 'club-detail'},
+        )
+        self.assertRedirects(resp, reverse('club-detail', kwargs={'club_id': self.club.id}))
+        pending.refresh_from_db()
+        self.assertTrue(pending.confirmed)

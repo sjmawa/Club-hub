@@ -1,59 +1,66 @@
 {% extends "base.html" %}
+{% block title %}Users — Club-Hub{% endblock %}
+
 {% block content %}
-<div class="max-w-2xl mx-auto mt-10 p-6 bg-white rounded-xl shadow">
-    <h1 class="text-xl font-bold mb-4">All Users</h1>
+<div class="max-w-4xl mx-auto px-4 py-10 space-y-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold text-white">Users &amp; Staff Access</h1>
+    <p class="text-sm text-zinc-400 mt-1">Staff can create and manage clubs and events across the platform.</p>
+  </div>
 
-    <table class="w-full">
-        <tr class="bg-gray-100 font-semibold">
-            <td class="px-4 py-2">Username</td>
-            <td class="px-4 py-2">Email</td>
-            <td class="px-4 py-2 text-center">Action</td>
-        </tr>
-
-        {% for u in users %}
-        <tr class="border-b">
-            <td class="px-4 py-2">{{ u.username }}</td>
-            <td class="px-4 py-2">{{ u.email }}</td>
-
-            <td class="px-4 py-2 text-center">
-
-                <!-- If not staff: purple assign button -->
-                {% if not u.is_staff %}
-                <form method="POST" class="inline">
-                    {% csrf_token %}
-                    <input type="hidden" name="user_id" value="{{ u.id }}">
-                    <input type="hidden" name="action" value="make">
-
-                    <button 
-                        type="submit"
-                        class="px-4 py-1 rounded-lg text-white"
-                        style="background-color: #7c3aed;" 
-                        onclick="return confirm('Make {{ u.username }} a staff member?');"
-                    >
-                        Assign Staff
-                    </button>
-                </form>
-
-                <!-- If staff: red remove button -->
+  <div class="bg-[#121417] border border-[#262a30] rounded-2xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-[#262a30] bg-[#1a1d21]/60 text-xs uppercase tracking-wider text-zinc-400">
+            <th class="py-3 px-5">Username</th>
+            <th class="py-3 px-5">Email</th>
+            <th class="py-3 px-5">Role</th>
+            <th class="py-3 px-5 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#262a30]">
+          {% for u in users %}
+            <tr class="hover:bg-white/[0.02]">
+              <td class="py-3.5 px-5 font-medium text-zinc-100">{{ u.username }}</td>
+              <td class="py-3.5 px-5 text-zinc-400">{{ u.email|default:"—" }}</td>
+              <td class="py-3.5 px-5">
+                {% if u.is_staff %}
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">Staff</span>
                 {% else %}
-                <form method="POST" class="inline">
-                    {% csrf_token %}
-                    <input type="hidden" name="user_id" value="{{ u.id }}">
-                    <input type="hidden" name="action" value="remove">
-
-                    <button 
-                        type="submit"
-                        class="px-4 py-1 rounded-lg text-white bg-red-500"
-                        onclick="return confirm('Remove staff permission from {{ u.username }}?');"
-                    >
-                        Remove Staff
-                    </button>
-                </form>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#1a1d21] text-zinc-400 border border-[#262a30]">Student</span>
                 {% endif %}
-
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
+              </td>
+              <td class="py-3.5 px-5 text-right">
+                {% if not u.is_staff %}
+                  <form method="POST" class="inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ u.id }}" />
+                    <input type="hidden" name="action" value="make" />
+                    <button type="submit"
+                            onclick="return confirm('Make {{ u.username }} a staff member?');"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition cursor-pointer">
+                      Assign Staff
+                    </button>
+                  </form>
+                {% else %}
+                  <form method="POST" class="inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ u.id }}" />
+                    <input type="hidden" name="action" value="remove" />
+                    <button type="submit"
+                            onclick="return confirm('Remove staff permission from {{ u.username }}?');"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 transition cursor-pointer">
+                      Remove Staff
+                    </button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 {% endblock content %}

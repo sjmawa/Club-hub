@@ -1,49 +1,135 @@
 {% load static %}
 
-<nav class="bg-white shadow-sm">
-  <div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-20">
-    <!-- Left: Logo -->
-    <div class="flex items-center space-x-3">
-      <a href="{% url 'home' %}">
-        <img src="{% static 'images/bubt_logo.png' %}" alt="BUBT Logo" class="h-12 w-auto">
+<header class="sticky top-0 z-50 bg-[#121417]/90 backdrop-blur-md border-b border-[#262a30]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 gap-4">
+      <!-- Left: Brand -->
+      <a href="{% url 'home' %}" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+          <img src="{% static 'images/bubt_logo.png' %}" alt="BUBT Logo" class="h-5 w-auto" />
+        </span>
+        <span class="font-display text-lg font-bold tracking-tight text-zinc-100 group-hover:text-emerald-400 transition">
+          Club-Hub
+        </span>
       </a>
+
+      <!-- Center: Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+        <a href="{% url 'home' %}"
+           class="px-3 py-1.5 rounded-lg transition {% if request.resolver_match.url_name == 'home' %}bg-emerald-500/15 text-emerald-400{% else %}text-zinc-300 hover:text-zinc-100 hover:bg-white/5{% endif %}">
+          Home
+        </a>
+        <a href="{% url 'club-list' %}"
+           class="px-3 py-1.5 rounded-lg transition {% if 'club' in request.resolver_match.url_name|default:'' %}bg-emerald-500/15 text-emerald-400{% else %}text-zinc-300 hover:text-zinc-100 hover:bg-white/5{% endif %}">
+          Clubs
+        </a>
+        <a href="{% url 'event-list' %}"
+           class="px-3 py-1.5 rounded-lg transition {% if 'event' in request.resolver_match.url_name|default:'' %}bg-emerald-500/15 text-emerald-400{% else %}text-zinc-300 hover:text-zinc-100 hover:bg-white/5{% endif %}">
+          Events
+        </a>
+
+        {% if user.is_authenticated and user.is_staff %}
+          <span class="h-4 w-px bg-[#262a30] mx-1"></span>
+          <a href="{% url 'create-club' %}" class="px-3 py-1.5 rounded-lg text-zinc-300 hover:text-emerald-400 hover:bg-white/5 transition">
+            + Club
+          </a>
+          <a href="{% url 'create-event' %}" class="px-3 py-1.5 rounded-lg text-zinc-300 hover:text-emerald-400 hover:bg-white/5 transition">
+            + Event
+          </a>
+          {% if user.is_superuser %}
+          <a href="{% url 'user-list' %}" class="px-3 py-1.5 rounded-lg text-zinc-300 hover:text-emerald-400 hover:bg-white/5 transition">
+            Users
+          </a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <!-- Right: Search & Auth -->
+      <div class="hidden md:flex items-center gap-3">
+        <form method="get" action="{% url 'search' %}" class="relative">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            type="search"
+            name="q"
+            value="{{ request.GET.q|default:'' }}"
+            placeholder="Search clubs, events..."
+            aria-label="Search clubs and events"
+            class="w-56 lg:w-64 bg-[#1a1d21] border border-[#262a30] rounded-xl pl-9 pr-3 py-1.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
+          />
+        </form>
+
+        {% if user.is_authenticated %}
+          <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#1a1d21] border border-[#262a30] text-zinc-300">
+            {{ user.username }}
+          </span>
+          <a href="{% url 'sign-out' %}"
+             class="px-3 py-1.5 rounded-xl text-sm font-medium text-zinc-300 border border-[#262a30] hover:border-red-500/40 hover:text-red-400 transition">
+            Logout
+          </a>
+        {% else %}
+          <a href="{% url 'sign-in' %}"
+             class="px-3 py-1.5 rounded-xl text-sm font-medium text-zinc-300 hover:text-zinc-100 transition">
+            Login
+          </a>
+          <a href="{% url 'sign-up' %}"
+             class="px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition">
+            Register
+          </a>
+        {% endif %}
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        id="menu-button"
+        type="button"
+        aria-label="Toggle navigation menu"
+        class="md:hidden p-2 rounded-lg text-zinc-300 hover:text-zinc-100 hover:bg-white/5 border border-[#262a30]"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
     </div>
+  </div>
 
-    <!-- Center: Menu Links -->
-    <div class="hidden md:flex space-x-6 text-gray-700 font-semibold">
-      <a href="{% url 'home' %} " class="hover:text-blue-700">Home</a>
-      <a href="{% url 'club-list' %} " class="hover:text-blue-700">Clubs</a>
-      <a href="{% url 'event-list' %} " class="hover:text-blue-700">Events</a>
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-[#262a30] bg-[#121417] px-4 py-4 space-y-3">
+    <form method="get" action="{% url 'search' %}" class="relative">
+      <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+      </svg>
+      <input
+        type="search"
+        name="q"
+        value="{{ request.GET.q|default:'' }}"
+        placeholder="Search clubs, events..."
+        class="w-full bg-[#1a1d21] border border-[#262a30] rounded-xl pl-9 pr-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+      />
+    </form>
 
-      <!-- Conditional Links -->
-       {% if user.is_authenticated and user.is_staff %}
-       <a href="{% url 'create-club' %}" class="hover:text-blue-700">Create Club</a>
-      <a href="{% url 'create-event' %}" class="hover:text-blue-700">Create Event</a>
-      <a href="{% url 'user-list' %}" class="hover:text-blue-700">Users</a>
-       {% else %}
-       {% endif %}
-      {% if user.is_authenticated %}
-        {% comment %} <a href="#" class="hover:text-blue-700">Profile</a> {% endcomment %}
-        <a href="{% url 'sign-out' %}" class="hover:text-red-600">Logout</a>
-      {% else %}
-        <a href="{% url 'sign-in' %}" class="hover:text-blue-700">Login</a>
-        <a href="{% url 'sign-up' %}" class="hover:text-blue-700">Register</a>
+    <div class="flex flex-col space-y-1 text-sm font-medium">
+      <a href="{% url 'home' %}" class="px-3 py-2 rounded-lg text-zinc-200 hover:bg-white/5">Home</a>
+      <a href="{% url 'club-list' %}" class="px-3 py-2 rounded-lg text-zinc-200 hover:bg-white/5">Clubs</a>
+      <a href="{% url 'event-list' %}" class="px-3 py-2 rounded-lg text-zinc-200 hover:bg-white/5">Events</a>
+      {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'create-club' %}" class="px-3 py-2 rounded-lg text-emerald-400 hover:bg-white/5">+ Create Club</a>
+        <a href="{% url 'create-event' %}" class="px-3 py-2 rounded-lg text-emerald-400 hover:bg-white/5">+ Create Event</a>
+        {% if user.is_superuser %}
+        <a href="{% url 'user-list' %}" class="px-3 py-2 rounded-lg text-zinc-200 hover:bg-white/5">Users</a>
+        {% endif %}
       {% endif %}
     </div>
 
-    <!-- Right: Search -->
-    <!-- Right: Search -->
-<form method="get" action="{% url 'search' %}" class="flex items-center w-72">
-  <input 
-    type="text" 
-    name="q"
-    value="{{ request.GET.q|default:'' }}"
-    placeholder="Search"
-    class="w-full border border-blue-400 rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300"
-  />
-  <button type="submit" class="ml-2 text-white bg-blue-500 hover:bg-blue-600 px-3 py-2 rounded-full">
-    🔍
-  </button>
-</form>
+    <div class="pt-2 border-t border-[#262a30] flex items-center gap-2">
+      {% if user.is_authenticated %}
+        <span class="text-xs text-zinc-400 flex-1">Signed in as <strong class="text-zinc-200">{{ user.username }}</strong></span>
+        <a href="{% url 'sign-out' %}" class="px-3 py-1.5 rounded-lg text-sm font-medium text-red-400 border border-red-500/30">Logout</a>
+      {% else %}
+        <a href="{% url 'sign-in' %}" class="flex-1 text-center px-3 py-2 rounded-xl text-sm font-medium border border-[#262a30] text-zinc-200">Login</a>
+        <a href="{% url 'sign-up' %}" class="flex-1 text-center px-3 py-2 rounded-xl text-sm font-semibold bg-emerald-500 text-zinc-950">Register</a>
+      {% endif %}
+    </div>
   </div>
-</nav>
+</header>

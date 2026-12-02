@@ -1,32 +1,38 @@
 {% extends 'base.html' %}
+{% block title %}Assign Role — {{ club.name }}{% endblock %}
+
 {% block content %}
+<div class="max-w-md mx-auto px-4 py-12">
+  <div class="bg-[#121417] border border-[#262a30] rounded-2xl p-6 sm:p-8 space-y-6">
+    <div>
+      <p class="text-xs text-zinc-400"><a href="{% url 'club-detail' club.id %}" class="text-emerald-400 hover:underline">{{ club.name }}</a> / Assign Role</p>
+      <h1 class="text-2xl font-bold text-white mt-1">Assign Member Role</h1>
+    </div>
 
-<div class="max-w-md mx-auto mt-10 bg-white shadow-lg p-6 rounded-lg">
-    <h2 class="text-2xl font-bold mb-4 text-center">
-        Assign Role — {{ club.name }}
-    </h2>
-
-    <form method="POST">
-        {% csrf_token %}
-
-        <label class="block mb-2 font-semibold">Select Member</label>
-        <select name="member" class="w-full border rounded-lg p-2 mb-4">
-            {% for m in members %}
-                <option value="{{ m.id }}">{{ m.user.username }}</option>
-            {% endfor %}
+    <form method="POST" class="ch-form space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium text-zinc-300 mb-1.5">Select Member</label>
+        <select name="member">
+          {% for m in members %}
+            <option value="{{ m.id }}">{{ m.user.username }}</option>
+          {% endfor %}
         </select>
+      </div>
 
-        <label class="block mb-2 font-semibold">Select Role</label>
-        <select name="role" class="w-full border rounded-lg p-2 mb-4">
-            {% for r in roles %}
-                <option value="{{ r.id }}">{{ r.role_name }}</option>
-            {% endfor %}
+      <div>
+        <label class="block text-sm font-medium text-zinc-300 mb-1.5">Select Role</label>
+        <select name="role">
+          {% for r in roles %}
+            <option value="{{ r.id }}">{{ r.role_name }}</option>
+          {% endfor %}
         </select>
+      </div>
 
-        <button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
-            Assign
-        </button>
+      <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition cursor-pointer">
+        Assign Role
+      </button>
     </form>
+  </div>
 </div>
-
 {% endblock %}

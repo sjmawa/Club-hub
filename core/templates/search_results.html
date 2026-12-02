@@ -1,26 +1,30 @@
-<!-- templates/search_results.html -->
 {% extends 'base.html' %}
 
+{% block title %}Search: {{ query }} — Club-Hub{% endblock %}
+
 {% block content %}
-<div class="container mx-auto px-4 py-8">
-<h2 class="text-lg font-semibold mb-4">Search results for "{{ query }}"</h2>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold text-white">Search results</h1>
+    <p class="text-sm text-zinc-400 mt-1">Showing matches for <span class="text-emerald-400 font-medium">"{{ query }}"</span></p>
+  </div>
 
-<h3 class="text-lg font-medium mb-2">Clubs</h3>
-{% if clubs %}
-    <div class="">
-        {% include 'lists/clubCards.html' with clubs=clubs %}
-    </div>
-{% else %}
-    <p>No clubs found.</p>
-{% endif %}
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-zinc-100">Clubs</h2>
+    {% if clubs %}
+      {% include 'lists/clubCards.html' with clubs=clubs %}
+    {% else %}
+      <p class="text-sm text-zinc-500">No clubs found matching "{{ query }}".</p>
+    {% endif %}
+  </section>
 
-<h3 class="text-lg font-medium mt-6 mb-2">Events</h3>
-{% if events %}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {% include 'lists/eventCards.html' with events=events %}
-    </div>
-{% else %}
-    <p>No events found.</p>
-{% endif %}
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-zinc-100">Events</h2>
+    {% if events %}
+      {% include 'lists/eventCards.html' with events=events %}
+    {% else %}
+      <p class="text-sm text-zinc-500">No events found matching "{{ query }}".</p>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

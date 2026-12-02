@@ -61,14 +61,22 @@ class ClubDetailView(DetailView):
                 else:
                     is_pending = True
 
-        members = ClubMembership.objects.filter(club=club, confirmed=True)
+        members = ClubMembership.objects.filter(club=club, confirmed=True).select_related('user', 'role')
+        is_club_moderator = is_club_admin(self.request.user, club)
+        pending_requests = (
+            ClubMembership.objects.filter(club=club, confirmed=False).select_related('user')
+            if is_club_moderator
+            else ClubMembership.objects.none()
+        )
         context.update({
             'members': members,
             'roles': ClubRole.objects.filter(club=club),
             'is_member': is_member,
             'is_pending': is_pending,
+            'is_club_moderator': is_club_moderator,
+            'pending_requests': pending_requests,
             'events': Event.objects.filter(club=club).order_by('-date'),
-            'committee': members.filter(role__isnull=False).select_related('user', 'role'),
+            'committee': members.filter(role__isnull=False),
             'membership_id': membership_id,
         })
         return context
@@ -165,6 +173,8 @@ class ApproveMemberView(LoginRequiredMixin, View):
         membership.confirmed = True
         membership.save()
         messages.success(request, f"{membership.user.username} has been approved!")
+        if request.POST.get('next') == 'club-detail':
+            return redirect('club-detail', club_id=club.id)
         return redirect('pending-requests', club_id=club.id)
 
     def get(self, request, membership_id):
@@ -186,6 +196,8 @@ class RejectMemberView(LoginRequiredMixin, View):
 
         membership.delete()
         messages.warning(request, "Membership request rejected.")
+        if request.POST.get('next') == 'club-detail':
+            return redirect('club-detail', club_id=club.id)
         return redirect('pending-requests', club_id=club.id)
 
     def get(self, request, membership_id):

@@ -1,97 +1,42 @@
-<div class="flex flex-col space-y-10 p-6">
-    {% for event in events %}
-    <div class="flex flex-col md:flex-row items-center bg-white shadow-md rounded-2xl overflow-hidden hover:shadow-lg transition">
-
-        {% comment %} Alternate image position (left-right) {% endcomment %}
-        {% if forloop.counter|divisibleby:2 %}
-            <!-- Image on the right for even events -->
-            <div class="order-2 md:w-1/2">
-                {% if event.image %}
-                <a href="{% url 'event-detail' event.id %}">
-                    <img src="{{ event.image.url }}" alt="{{ event.title }}" class="w-full h-64 object-cover">
-                </a>
-                {% else %}
-                <a href="{% url 'event-detail' event.id %}">
-                    <div class="w-full h-64 bg-gray-200 flex items-center justify-center text-gray-500">
-                        No Image
-                    </div>
-                </a>
-                {% endif %}
-            </div>
-
-            <!-- Text on the left -->
-            <div class="order-1 md:w-1/2 p-6 space-y-3">
-                <p class="text-sm text-gray-500 flex items-center gap-1">
-                    <span>📅</span> {{ event.date|date:"d M Y" }}
-                </p>
-
-                <h2 class="text-2xl font-semibold text-gray-800 hover:text-blue-700 transition">
-                    <a href="{% url 'event-detail' event.id %}">{{ event.title }}</a>
-                </h2>
-
-                <p class="text-gray-600 text-sm leading-relaxed">
-                    {{ event.description|truncatewords:25 }}
-                </p>
-
-                <p class="text-sm text-blue-600 font-medium">
-                    {% if event.event_type == 'club' %}
-                    🔹 Club Event
-                    {% else %}
-                    🌐 General Event
-                    {% endif %}
-                </p>
-
-                {% if event.club %}
-                <p class="text-sm text-gray-500">🏛️ Organized by {{ event.club.name }}</p>
-                {% endif %}
-            </div>
-
+<div class="space-y-4">
+  {% for event in events %}
+    <a href="{% url 'event-detail' event.id %}"
+       class="grid grid-cols-1 md:grid-cols-12 bg-[#121417] border border-[#262a30] rounded-2xl overflow-hidden hover:border-emerald-500/40 transition group">
+      <div class="md:col-span-4 h-48 md:h-auto bg-[#1a1d21]">
+        {% if event.image %}
+          <img src="{{ event.image.url }}" alt="{{ event.title }}" class="w-full h-full object-cover" />
         {% else %}
-            <!-- Image on the left for odd events -->
-            <div class="md:w-1/2">
-                {% if event.image %}
-                <a href="{% url 'event-detail' event.id %}">
-                    <img src="{{ event.image.url }}" alt="{{ event.title }}" class="w-full h-64 object-cover">
-                </a>
-                {% else %}
-                <a href="{% url 'event-detail' event.id %}">
-                    <div class="w-full h-64 bg-gray-200 flex items-center justify-center text-gray-500">
-                        No Image
-                    </div>
-                </a>
-                {% endif %}
-            </div>
-
-            <!-- Text on the right -->
-            <div class="md:w-1/2 p-6 space-y-3">
-                <p class="text-sm text-gray-500 flex items-center gap-1">
-                    <span>📅</span> {{ event.date|date:"d M Y" }}
-                </p>
-
-                <h2 class="text-2xl font-semibold text-gray-800 hover:text-blue-700 transition">
-                    <a href="{% url 'event-detail' event.id %}">{{ event.title }}</a>
-                </h2>
-
-                <p class="text-gray-600 text-sm leading-relaxed">
-                    {{ event.description|truncatewords:25 }}
-                </p>
-
-                <p class="text-sm text-blue-600 font-medium">
-                    {% if event.event_type == 'club' %}
-                    🔹 Club Event
-                    {% else %}
-                    🌐 General Event
-                    {% endif %}
-                </p>
-
-                {% if event.club %}
-                <p class="text-sm text-gray-500">🏛️ Organized by {{ event.club.name }}</p>
-                {% endif %}
-            </div>
+          <div class="w-full h-full min-h-[160px] flex items-center justify-center text-zinc-500 text-sm">
+            No Image
+          </div>
         {% endif %}
-    </div>
+      </div>
 
-    {% empty %}
-    <p class="text-gray-500 text-center">No events available.</p>
-    {% endfor %}
+      <div class="md:col-span-8 p-6 flex flex-col justify-between space-y-3">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+              {% if event.event_type == 'club' %}Club Event{% else %}General Event{% endif %}
+            </span>
+            <span class="text-zinc-400">{{ event.date|date:"d M Y" }}</span>
+          </div>
+
+          <h3 class="text-xl font-bold text-zinc-100 group-hover:text-emerald-400 transition">
+            {{ event.title }}
+          </h3>
+
+          <p class="text-zinc-400 text-sm leading-relaxed line-clamp-2">
+            {{ event.description|truncatewords:28 }}
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-[#262a30] text-xs text-zinc-500">
+          <span>{% if event.club %}Organized by {{ event.club.name }}{% else %}BUBT Campus Event{% endif %}</span>
+          <span class="text-emerald-400 font-semibold">Details &rarr;</span>
+        </div>
+      </div>
+    </a>
+  {% empty %}
+    <p class="text-zinc-500 text-center py-10">No events available.</p>
+  {% endfor %}
 </div>

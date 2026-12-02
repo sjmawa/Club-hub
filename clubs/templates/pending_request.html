@@ -1,37 +1,48 @@
 {% extends "base.html" %}
+{% block title %}Pending Requests — {{ club.name }}{% endblock %}
 
 {% block content %}
-<h2 class="text-2xl font-semibold mb-4">
-    Pending Requests for {{ club.name }}
-</h2>
+<div class="max-w-4xl mx-auto px-4 py-10 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="text-xs text-zinc-400"><a href="{% url 'club-detail' club.id %}" class="text-emerald-400 hover:underline">{{ club.name }}</a> / Pending Requests</p>
+      <h1 class="text-2xl sm:text-3xl font-bold text-white mt-1">Pending Join Requests</h1>
+    </div>
+    <a href="{% url 'club-detail' club.id %}" class="px-4 py-2 rounded-xl border border-[#262a30] text-sm font-medium text-zinc-300 hover:text-white transition">
+      &larr; Back to Club
+    </a>
+  </div>
 
-{% if pending %}
-    <table class="min-w-full bg-white shadow-lg rounded-lg">
-        <thead>
-            <tr>
-                <th class="px-4 py-2 border">User</th>
-                <th class="px-4 py-2 border">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for m in pending %}
-            <tr>
-                <td class="px-4 py-2 border">{{ m.user.username }}</td>
-                <td class="px-4 py-2 border text-center">
-                    <a href="{% url 'approve-member' m.id %}"
-                       class="bg-green-500 text-white px-3 py-1 rounded mr-2">
-                       Approve
-                    </a>
-                    <a href="{% url 'reject-member' m.id %}"
-                       class="bg-red-500 text-white px-3 py-1 rounded">
-                       Reject
-                    </a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p class="text-gray-600">No pending requests.</p>
-{% endif %}
+  <div class="bg-[#121417] border border-[#262a30] rounded-2xl overflow-hidden">
+    {% if pending %}
+      <div class="divide-y divide-[#262a30]">
+        {% for m in pending %}
+          <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-emerald-500/15 text-emerald-400 font-bold text-sm flex items-center justify-center uppercase">
+                {{ m.user.username|slice:":1" }}
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-zinc-100">{{ m.user.get_full_name|default:m.user.username }}</p>
+                <p class="text-xs text-zinc-400">@{{ m.user.username }}{% if m.user.email %} &middot; {{ m.user.email }}{% endif %}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="{% url 'approve-member' m.id %}"
+                 class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition">
+                Approve
+              </a>
+              <a href="{% url 'reject-member' m.id %}"
+                 class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1a1d21] hover:bg-red-500/15 text-zinc-300 hover:text-red-400 border border-[#262a30] hover:border-red-500/30 transition">
+                Reject
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-zinc-500 py-10 text-center">No pending requests for {{ club.name }}.</p>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}
